@@ -1,46 +1,48 @@
-# MNIST in CUDA
+# MNIST CUDA capstone
 
-![](assets/mnist-mlp.png)
-> This is instruction manual for understanding + using the mnist training run in CUDA
+This section contains a PyTorch MNIST reference, a dataset exporter, and CUDA kernel implementations that can be studied and extended into a small MLP training project.
 
+## What is here
 
-## Setup
-> DISCLAIMER: ensure you have a GPU with compute capability 5.0 or greater (at least maxwell architecture). See compatibilty guide: https://docs.nvidia.com/deeplearning/cudnn/latest/reference/support-matrix.html
-```bash
-git clone https://github.com/Infatoshi/mnist-cuda
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+- <code>python/torch_reference.py</code> — a complete PyTorch MLP reference with configurable training and test subsets.
+- <code>downloader.py</code> — downloads MNIST through torchvision and exports normalized images and labels as binary files in <code>mnist_data/</code>.
+- <code>cuda/</code> — baseline and optimized CUDA implementations, plus comparison programs.
+- <code>assets/</code> — project diagrams.
+
+The CUDA files are learning implementations rather than a packaged application. Use the Python model as a reference while following the CUDA code and the matrix multiplication, streams, and library lessons elsewhere in the course.
+
+## Environment
+
+Install CUDA-enabled PyTorch and torchvision for your operating system using the [official PyTorch selector](https://pytorch.org/get-started/locally/). Confirm that PyTorch can see the target GPU before starting a CUDA run. If you only want to study the PyTorch reference, it can also run on CPU.
+
+The included [requirements file](requirements.txt) lists the small non-PyTorch dependency set. PyTorch and torchvision are installed separately so their build can be selected to match the machine.
+
+## Train the PyTorch reference
+
+From the repository root:
+
+```sh
+python -m pip install -r "10 Final Project/requirements.txt"
+python "10 Final Project/python/torch_reference.py" --epochs 3 --train-limit 10000
 ```
-## Purpose
 
-We train an MLP on the MNIST dataset.
-We implement both the batched training run in pytorch, then translate over to CUDA C/C++ using iteratively optimized GPU kernels. I purposely left out batchnorm, residual blocks, lower-precision, and other optimizations to keep the code simple and easy to understand. It would also take wayyyy longer to implement and explain.
+The dataset downloads into <code>10 Final Project/data</code> by default. Change its location with <code>--data-dir</code>. The script uses a random, repeatable subset when a limit is supplied.
 
+For a full training set and test set:
 
-## What we need to watch out for + pay attention to:
+```sh
+python "10 Final Project/python/torch_reference.py" --train-limit 60000 --test-limit 10000
+```
 
-- [row vs col major](https://stackoverflow.com/questions/56043539/cublassgemm-row-major-multiplication)
-- [tensor cores](https://docs.nvidia.com/cuda/cublas/#tensor-core-usage)
+To export the raw binary files used by some CUDA examples:
 
-## Accelerate the data transfer via Prefetching
+```sh
+python "10 Final Project/downloader.py"
+```
 
-- [Unified vs Explicit Memory in CUDA](https://github.com/lintenn/cudaAddVectors-explicit-vs-unified-memory)
-- [Maximizing Unified Memory Performance](https://developer.nvidia.com/blog/maximizing-unified-memory-performance-cuda/)
-- Prefetching is automatically taken care of by unified memory via **streams** (this is what is has lower latency in the github link above)
-  - [CUDA streams - Lei Mao](https://leimao.github.io/blog/CUDA-Stream/)
-  - [NVIDIA Docs](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#asynchronous-concurrent-execution)
-  - Streams allow for overlapping data transfer (prefetching) with computation.
-  - While one stream is executing a kernel, another stream can be transferring data for the next computation.
-  - This technique is often called "double buffering" or "multi-buffering" when extended to more buffers.
+## Topics to follow
 
-## Kernel Conversion
-> we will change the following functions to kernels:
-matmul_a_bt and matmul_at_b
-relu_forward and relu_backward
-bias_forward and bias_backward
-softmax
-compute_grad_output
-compute_output_gradients
-compute_hidden_gradients
-update_gradients
+- Row-major storage and cuBLAS layouts: [Faster matrix multiplication](<../07 Faster Matmul/README.md>)
+- Asynchronous execution and event dependencies: [CUDA streams](<../05 Writing your First Kernels/05 Streams/README.md>)
+- Kernel correctness and profiling: [Profiling](<../05 Writing your First Kernels/03 Profiling/README.md>)
+- CUDA library baselines: [cuBLAS](<../06 CUDA APIs/01 CUBLAS/README.md>)

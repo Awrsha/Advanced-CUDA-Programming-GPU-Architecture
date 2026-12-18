@@ -1,56 +1,76 @@
+"""PyTorch reference and custom autograd wrapper for the CUDA extension."""
+
 import torch
-import torch.nn as nn
-import time
-import polynomial_cuda  # This assumes you've built the extension using setup.py
+from torch import nn
+
+try:
+    import polynomial_cuda
+except ImportError:
+    polynomial_cuda = None
+
 
 class CUDAPolynomialActivation(torch.autograd.Function):
     @staticmethod
     def forward(ctx, x):
+        if polynomial_cuda is None:
+            raise RuntimeError(
+                "polynomial_cuda is not built; follow the build instructions in README.md"
+            )
+        if not x.is_cuda:
+            raise ValueError("the CUDA implementation requires a CUDA tensor")
+        ctx.save_for_backward(x)
         return polynomial_cuda.polynomial_activation(x)
 
     @staticmethod
     def backward(ctx, grad_output):
-        # Implement backward pass if needed
-        raise NotImplementedError("Backward pass not implemented")
+        (x,) = ctx.saved_tensors
+        return grad_output * (2 * x + 1)
+
 
 class PolynomialActivation(nn.Module):
-    def __init__(self, implementation='pytorch'):
+    def __init__(self, implementation="pytorch"):
         super().__init__()
+        if implementation not in ("pytorch", "cuda"):
+            raise ValueError(f"unknown implementation: {implementation}")
         self.implementation = implementation
 
     def forward(self, x):
-        if self.implementation == 'pytorch':
-            return x**2 + x + 1
-        elif self.implementation == 'cuda':
-            return CUDAPolynomialActivation.apply(x)
-        else:
-            raise ValueError(f"Unknown implementation: {self.implementation}")
+        if self.implementation == "pytorch":
+            return x.square() + x + 1
+        return CUDAPolynomialActivation.apply(x)
 
-# Benchmark function
-def benchmark(func, x, name, num_runs=1000):
-    start_time = time.time()
-    for _ in range(num_runs):
-        func(x)
-    torch.cuda.synchronize()
-    end_time = time.time()
-    return f"{name}: {(end_time - start_time) / num_runs * 1000:.4f} ms"
 
-# Main function to run benchmarks
+def benchmark_ms(function, x, warmup=10, iterations=100):
+    for _ in range(warmup):
+        function(x)
+    torch.cuda.synchronize(x.device)
+
+    start = torch.cuda.Event(enable_timing=True)
+    stop = torch.cuda.Event(enable_timing=True)
+    start.record()
+    for _ in range(iterations):
+        function(x)
+    stop.record()
+    stop.synchronize()
+    return start.elapsed_time(stop) / iterations
+
+
 def main():
+    if not torch.cuda.is_available():
+        raise RuntimeError("a CUDA-enabled PyTorch installation and NVIDIA GPU are required")
+
     torch.manual_seed(0)
-    x = torch.randn(1000000, device='cuda')
+    x = torch.randn(1_000_000, device="cuda")
+    reference = PolynomialActivation("pytorch")
+    custom = PolynomialActivation("cuda")
 
-    pytorch_activation = PolynomialActivation(implementation='pytorch').cuda()
-    cuda_activation = PolynomialActivation(implementation='cuda').cuda()
+    expected = reference(x)
+    actual = custom(x)
+    torch.testing.assert_close(actual, expected, rtol=1e-5, atol=1e-6)
 
-    out = cuda_activation.forward(x)
-    print(out)
+    print(f"PyTorch: {benchmark_ms(reference, x):.4f} ms")
+    print(f"CUDA extension: {benchmark_ms(custom, x):.4f} ms")
 
-    pytorch_time = benchmark(pytorch_activation, x, "PyTorch built-in")
-    cuda_time = benchmark(cuda_activation, x, "CUDA extension")
-
-    print(pytorch_time)
-    print(cuda_time)
 
 if __name__ == "__main__":
     main()

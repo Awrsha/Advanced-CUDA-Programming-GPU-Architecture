@@ -1,13 +1,14 @@
 from setuptools import setup
 from torch.utils.cpp_extension import BuildExtension, CUDAExtension
 
+
 setup(
-    name='polynomial_cuda',
+    name="polynomial_cuda",
     ext_modules=[
-        CUDAExtension('polynomial_cuda', [
-            'polynomial_cuda.cu',
-        ]),
+        CUDAExtension(
+            name="polynomial_cuda",
+            sources=["polynomial_cuda.cu"],
+        )
     ],
-    cmdclass={
-        'build_ext': BuildExtension
-    })
+    cmdclass={"build_ext": BuildExtension},
+)

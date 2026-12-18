@@ -1,126 +1,30 @@
-# 🚀 CUDA Programming Guide: From Basics to Advanced
+# Writing your first CUDA kernels
 
-## 📚 Table of Contents
+This section moves from CUDA indexing to kernels, measurement, atomics, and streams. Follow the examples in order; each lesson uses concepts introduced earlier.
 
-- [Introduction](#introduction)
-- [Prerequisites](#prerequisites)
-- [Core Concepts](#core-concepts)
-- [Getting Started](#getting-started)
-- [Memory Hierarchy](#memory-hierarchy)
-- [Best Practices](#best-practices)
-- [Advanced Topics](#advanced-topics)
+## Lessons
 
-## 🎯 Introduction
+1. [CUDA basics](<01 CUDA Basics/README.md>) — thread indices and mapping work to the GPU.
+2. [Kernels](<02 Kernels/README.md>) — vector addition and a first matrix multiplication.
+3. [Profiling](<03 Profiling/README.md>) — timing and profiling with Nsight tools.
+4. [Atomics](<04 Atomics/README.md>) — race conditions and atomic updates.
+5. [Streams](<05 Streams/README.md>) — asynchronous copies, event dependencies, and overlap.
 
-CUDA (Compute Unified Device Architecture) is NVIDIA's parallel computing platform and programming model. This guide will help you understand and implement CUDA kernels efficiently.
+For a modern build layout with CUDA error checks and validated results, continue to [Modern CUDA Practices](<../13 Modern CUDA Practices/README.md>).
 
-### Key Resources
-- [CUDA Documentation](https://docs.nvidia.com/cuda/)
-- [CUDA C Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html)
-- [Hands-on Introduction](https://developer.nvidia.com/blog/even-easier-introduction-cuda/)
+## Build a source file
 
-## 💻 Prerequisites
+The lesson files are standalone CUDA C++ demonstrations. Use the checked vector-add program in the modern examples section as a first build from the repository root:
 
-- NVIDIA GPU (Compute Capability 3.0+)
-- CUDA Toolkit installed
-- Basic C/C++ knowledge
-- Understanding of parallel computing concepts
-
-## 🔍 Core Concepts
-
-### Thread Hierarchy
-```
-Grid
-└── Blocks
-    └── Threads
-```
-
-## 🚀 Getting Started
-
-### First CUDA Program: Vector Addition
-
-```cpp
-__global__ void vectorAdd(float *a, float *b, float *c, int n) {
-    int idx = blockIdx.x * blockDim.x + threadIdx.x;
-    if (idx < n) {
-        c[idx] = a[idx] + b[idx];
-    }
-}
-```
-
-### Compilation & Execution
-```bash
-nvcc -o vector_add vector_add.cu
+```sh
+nvcc -I "13 Modern CUDA Practices/common" "13 Modern CUDA Practices/src/vector_add.cu" -o vector_add
 ./vector_add
 ```
 
-## 🧠 Memory Hierarchy
+Some older lessons are intentionally minimal demonstrations. Check their README for dependencies and limitations before comparing timings. Never assume a benchmark result transfers to another GPU or input size.
 
-| Memory Type | Scope | Lifetime | Speed |
-|------------|--------|----------|--------|
-| Registers | Thread | Thread | Fastest |
-| Shared Memory | Block | Block | Very Fast |
-| Global Memory | Grid | Application | Slow |
-| Constant Memory | Grid | Application | Fast (cached) |
+## Useful references
 
-## 🎯 Best Practices
-
-1. **Memory Coalescing**
-   - Align memory accesses
-   - Use appropriate data types
-
-2. **Occupancy Optimization**
-   - Balance resource usage
-   - Optimize block sizes
-
-3. **Warp Efficiency**
-   - Minimize divergent branching
-   - Utilize warp-level primitives
-
-## 🔬 Advanced Topics
-
-### Matrix Operations
-```cpp
-__global__ void matrixMul(float *A, float *B, float *C, int N) {
-    int row = blockIdx.y * blockDim.y + threadIdx.y;
-    int col = blockIdx.x * blockDim.x + threadIdx.x;
-    
-    if (row < N && col < N) {
-        float sum = 0.0f;
-        for (int k = 0; k < N; k++) {
-            sum += A[row * N + k] * B[k * N + col];
-        }
-        C[row * N + col] = sum;
-    }
-}
-```
-
-### Performance Monitoring
-
-```bash
-nvprof ./your_program  # Profile CUDA applications
-```
-
-## 📈 Optimization Tips
-
-1. **Memory Transfer**
-   - Minimize host-device transfers
-   - Use pinned memory for better bandwidth
-
-2. **Kernel Configuration**
-   - Choose optimal block sizes
-   - Consider hardware limitations
-
-3. **Algorithm Design**
-   - Design for parallelism
-   - Reduce sequential dependencies
-
-## 🔗 Additional Resources
-
-- [NVIDIA Developer Blog](https://developer.nvidia.com/blog)
-- [CUDA Samples Repository](https://github.com/NVIDIA/cuda-samples)
-- [CUDA Training](https://developer.nvidia.com/cuda-training)
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+- [CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/)
+- [CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/)
+- [CUDA Samples](https://github.com/NVIDIA/cuda-samples)

@@ -1,225 +1,53 @@
-# 🚀 CUDA Toolkit Installation Guide
+# CUDA development setup
 
-<div align="center">
-  <img src="https://img.shields.io/badge/CUDA-12.6-brightgreen?style=for-the-badge" alt="CUDA Version">
-  <img src="https://img.shields.io/badge/Platform-Linux%20|%20Windows-blue?style=for-the-badge" alt="Platform">
-  <img src="https://img.shields.io/badge/License-MIT-yellowgreen?style=for-the-badge" alt="License">
-</div>
+CUDA development uses two related pieces of software:
 
-<p align="center">
-  <a href="#prerequisites">Prerequisites</a> •  <a href="#installation">Installation</a> •
-  <a href="#verification">Verification</a> •
-  <a href="#troubleshooting">Troubleshooting</a> •
-  <a href="#advanced-configuration">Advanced</a>
-</p>
+- The NVIDIA driver lets the operating system and applications communicate with the GPU.
+- The CUDA Toolkit supplies <code>nvcc</code>, headers, libraries, and developer tools.
 
----
+The driver and toolkit have separate release schedules. Check NVIDIA's current compatibility guidance for your GPU, driver, operating system, and desired toolkit before installing.
 
-## 🎯 Prerequisites
+## Install
 
-<details><summary>Hardware Requirements</summary>
+1. Check that the GPU is visible with <code>nvidia-smi</code>.
+2. Choose your operating system and toolkit release on the [official CUDA downloads page](https://developer.nvidia.com/cuda-downloads).
+3. Follow NVIDIA's [Linux installation guide](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/) or the installer instructions for Windows.
+4. Install or update the driver only through the supported installation route for your operating system. Avoid mixing a package-manager installation with a runfile installation unless NVIDIA's guide explicitly calls for it.
+5. Reopen the terminal after changing PATH and library environment variables.
 
-| Component     | Minimum          | Recommended         |
-|---------------|------------------|---------------------|
-| GPU           | NVIDIA Kepler+   | NVIDIA Ampere/Hopper |
-| RAM           | 4GB              | 16GB+               |
-| Disk Space    | 2.5GB            | 10GB                |
-| CPU           | x86_64           | Multi-core x86_64   |
+This guide intentionally does not pin an old toolkit release or run system-wide package upgrades. Toolkit packages, driver requirements, and supported architectures change over time.
 
-</details>
+## Check the installation
 
-<details>
-<summary>Software Requirements</summary>
+From a new terminal:
 
-```mermaid
-graph LR
-    A[Operating System] --> B[Linux/Windows]
-    B --> C[Compatible Driver]
-    C --> D[Development Tools]
-```
-
-- 🖥️ **Operating System**
-  - Linux: Kernel 3.10+
-  - Windows: 10/11
-- 🔧 **Development Tools**
-  - GCC 7+ (Linux)  
-  - MSVC 2019+ (Windows)
-- 🎮 **NVIDIA Driver**: 525.0.0+
-
-</details>
-
----
-
-## 📦 Installation
-
-### Linux Installation
-
-<details>
-<summary>Quick Install (Recommended)</summary>
-
-```bash
-# Download CUDA Toolkit
-wget https://developer.download.nvidia.com/compute/cuda/12.6.0/local_installers/cuda_12.6.0_535.54.03_linux.run
-
-# Install
-sudo sh cuda_12.6.0_535.54.03_linux.run
-```
-</details>
-
-<details>
-<summary>Package Manager Install</summary>
-
-```bash
-# For Ubuntu/Debian
-sudo apt-key adv --fetch-keys https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/3bf863cc.pub
-sudo add-apt-repository "deb https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/ /"
-sudo apt update
-sudo apt install cuda-toolkit-12-6
-```
-</details>
-
-### Windows Installation
-
-<details>
-<summary>Network Installer</summary>
-
-1. Download the [CUDA Network Installer](https://developer.nvidia.com/cuda-downloads)
-2. Run the installer
-3. Follow the wizard 🧙‍♂️
-</details>
-
----
-
-## 🔧 Environment Setup
-
-Add these to your shell configuration file (`~/.bashrc`, `~/.zshrc`, etc.):
-
-```bash
-# CUDA Toolkit Path
-export CUDA_HOME=/usr/local/cuda-12.6
-export PATH="$CUDA_HOME/bin:$PATH"
-export LD_LIBRARY_PATH="$CUDA_HOME/lib64:$LD_LIBRARY_PATH"
-```
-
-<details><summary>📝 Optional Environment Variables</summary>
-
-```bash
-# Optional: CUDA device order
-export CUDA_DEVICE_ORDER=PCI_BUS_ID
-
-# Optional: Default device
-export CUDA_VISIBLE_DEVICES=0
-
-# Optional: CUDA cache path
-export CUDA_CACHE_PATH="$HOME/.cuda-cache"
-```
-</details>
-
----
-
-## ✅ Verification
-
-```bash
-# Check CUDA compiler
-nvcc --version
-
-# Check NVIDIA driver
+```sh
 nvidia-smi
-
-# Run sample test
-cd $CUDA_HOME/samples/1_Utilities/deviceQuery
-make
-./deviceQuery
+nvcc --version
 ```
 
-Expected Output:
-```
-📊 CUDA Device Query Results:  CUDA Version: 12.6
-  Driver Version: 535.54.03  CUDA Capability: x.y  ...
-```
+The first command reports the installed driver and visible GPU. The second reports the CUDA compiler version; it is not the driver version. This repository includes a small [environment check script](verify-cuda.sh) for Linux and WSL.
 
----
+Run the check script from the repository root with <code>bash "02 Setup/verify-cuda.sh"</code>.
 
-## 🔍 Troubleshooting
+## Build a sample
 
-<details><summary>Common Issues</summary>
+From the repository root, compile the checked vector-add example:
 
-| Issue                        | Solution                  |
-|------------------------------|---------------------------|
-| `nvcc: command not found`     | Check PATH variable       |
-| Driver version mismatch      | Update NVIDIA driver      |
-| Installation fails            | Check system requirements |
-| CUDA not found                | Verify environment variables |
-
-</details>
-
-<details><summary>Diagnostic Commands</summary>
-
-```bash
-# Check CUDA installation
-ls -l /usr/local/cuda
-
-# Check driver status
-systemctl status nvidia-driver
-
-# Check GPU detection
-lspci | grep -i nvidia
-```
-</details>
-
----
-
-## 🚀 Advanced Configuration
-
-<details>
-<summary>Multi-GPU Setup</summary>
-
-```bash
-# List all GPUs
-nvidia-smi -L
-
-# Set specific GPUs
-export CUDA_VISIBLE_DEVICES=0,1
-
-# Check GPU utilization
-nvidia-smi -l 1
-```
-</details>
-
-<details>
-<summary>Performance Optimization</summary>
-
-- Enable persistence mode
-
-```bash
-sudo nvidia-smi -pm 1
+```sh
+nvcc -I "13 Modern CUDA Practices/common" "13 Modern CUDA Practices/src/vector_add.cu" -o vector_add
+./vector_add
 ```
 
-- Set GPU clock speeds
+In PowerShell, use <code>-o vector_add.exe</code> and run <code>.\vector_add.exe</code>. If <code>nvcc</code> is unavailable, install the CUDA Toolkit and ensure its <code>bin</code> directory is on PATH. If a program cannot initialize CUDA, first check <code>nvidia-smi</code> and then consult NVIDIA's [CUDA compatibility guide](https://docs.nvidia.com/deploy/cuda-compatibility/).
 
-```bash
-sudo nvidia-smi -ac 5001,1590
-```
-</details>
+## Python GPU examples
 
----
+Install a PyTorch build that matches the target operating system and CUDA runtime using the [PyTorch installation selector](https://pytorch.org/get-started/locally/). Confirm that <code>torch.cuda.is_available()</code> is true before running the Triton and extension examples. Triton and PyTorch extension packages are tied to the Python and PyTorch environment; follow their current installation instructions rather than copying a stale version pin.
 
-## 📚 Additional Resources
+## Further reading
 
-- [📖 CUDA Documentation](https://docs.nvidia.com/cuda/)
-- [🎓 CUDA Training](https://developer.nvidia.com/cuda-training)
-- [💻 Sample Projects](https://github.com/NVIDIA/cuda-samples)
-- [🗣️ Developer Forums](https://forums.developer.nvidia.com/c/gpu-programming-and-driver-model/cuda/)
-
----
-
-<div align="center">
-
-### 🌟 Support & Community
-[![Forum](https://img.shields.io/badge/-Forum-brightgreen?style=for-the-badge)](https://forums.developer.nvidia.com/)
-[![Issues](https://img.shields.io/badge/-Issues-orange?style=for-the-badge)](https://developer.nvidia.com/cuda-toolkit-bugfix-updates)
-[![Documentation](https://img.shields.io/badge/-Documentation-blue?style=for-the-badge)](https://docs.nvidia.com/cuda/)
-
-</div>
-
----
+- [CUDA Toolkit documentation](https://docs.nvidia.com/cuda/)
+- [CUDA installation guides](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/)
+- [CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)
+- [CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/)

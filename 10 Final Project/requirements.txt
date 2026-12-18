@@ -1,4 +1,3 @@
-torch
-torchvision
-numpy
-matplotlib
+# Install matching PyTorch and torchvision builds with the official selector:
+# https://pytorch.org/get-started/locally/
+numpy>=1.24

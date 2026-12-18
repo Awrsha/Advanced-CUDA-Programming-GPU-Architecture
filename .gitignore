@@ -1,1 +1,20 @@
-09_PyTorch_Extensions/build
+09 PyTorch Extensions/build/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+cmake-build-*/
+*.nsys-rep
+*.qdrep
+*.ncu-rep
+*.pt2
+*.exe
+*.dll
+*.so
+vector_add
+stream_basics
+stream_advanced
+tiled_matmul
+10 Final Project/data/
+10 Final Project/mnist_data/

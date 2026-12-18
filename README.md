@@ -1,150 +1,82 @@
-# 🚀 Advanced CUDA Programming & GPU Architecture
+# Advanced CUDA Programming & GPU Architecture
 
-> *Unlocking the Power of Parallel Computing*
+[![Latest commit](https://img.shields.io/github/last-commit/Awrsha/Advanced-CUDA-Programming-GPU-Architecture)](https://github.com/Awrsha/Advanced-CUDA-Programming-GPU-Architecture/commits/master)
+[![GitHub stars](https://img.shields.io/github/stars/Awrsha/Advanced-CUDA-Programming-GPU-Architecture?style=social)](https://github.com/Awrsha/Advanced-CUDA-Programming-GPU-Architecture/stargazers)
 
-## 🎯 Course Mission
-Transform complex GPU programming concepts into practical skills for high-performance computing professionals. Master CUDA programming through hands-on projects and real-world applications.
+A hands-on learning path for GPU architecture, CUDA C++, performance analysis, Triton, and PyTorch extensions. The repository combines short notes with runnable examples, so you can move from a first kernel to profiling and optimization.
 
-## 🛠️ Core Technologies
-- **CUDA** - NVIDIA's parallel computing platform
-- **PyTorch** - Deep learning framework with CUDA support
-- **Triton** - Open-source GPU programming language
-- **cuBLAS & cuDNN** - GPU-accelerated libraries
+## Start here
 
-## 📚 Curriculum Roadmap
+1. Read the [GPU overview](<04 Gentle Intro to GPUs/README.md>) and [setup guide](<02 Setup/README.md>).
+2. Work through [your first CUDA kernels](<05 Writing your First Kernels/README.md>).
+3. Use the new [modern CUDA examples](<13 Modern CUDA Practices/README.md>) for checked builds, correctness checks, and CUDA-event timing.
+4. Continue with [profiling](<05 Writing your First Kernels/03 Profiling/README.md>), [matrix multiplication](<07 Faster Matmul/README.md>), and [CUDA libraries](<06 CUDA APIs/README.md>).
+5. Compare approaches with [Triton](<08 Triton/README.md>) and [PyTorch extensions](<09 PyTorch Extensions/README.md>), then explore the [MNIST capstone](<10 Final Project/README.md>).
 
-### Phase 1: Foundations
-#### 1. Deep Learning Ecosystem Deep Dive
-- Modern GPU Architecture Overview
-- Memory Hierarchy & Data Flow
-- CUDA in the ML Stack
-- Hardware Accelerator Landscape (GPU vs TPU vs DPU)
+## Course map
 
-#### 2. Development Environment Setup
-- 🐧 Linux Environment Configuration
-- 🐋 Docker Containerization
-- 🔧 CUDA Toolkit Installation
-- 📊 Monitoring & Profiling Tools
+| Stage | Topics | Start here |
+|---|---|---|
+| 1. Orientation | GPU architecture, CUDA ecosystem, environment setup | [GPU overview](<04 Gentle Intro to GPUs/README.md>) · [Ecosystem](<01 Deep Learning Ecosystem/README.md>) · [Setup](<02 Setup/README.md>) |
+| 2. Foundations | C/C++ review, indexing, memory, kernels | [Language review](<03 C C++ Python R and Mojo review/README.md>) · [First kernels](<05 Writing your First Kernels/README.md>) |
+| 3. Correctness | Atomics, streams, asynchronous copies, error handling | [Atomics](<05 Writing your First Kernels/04 Atomics/README.md>) · [Streams](<05 Writing your First Kernels/05 Streams/README.md>) |
+| 4. Performance | Nsight Systems, Nsight Compute, tiled GEMM, CUDA libraries | [Profiling](<05 Writing your First Kernels/03 Profiling/README.md>) · [Faster matmul](<07 Faster Matmul/README.md>) · [CUDA APIs](<06 CUDA APIs/README.md>) |
+| 5. Higher-level tools | Triton, PyTorch C++/CUDA extensions | [Triton](<08 Triton/README.md>) · [Extensions](<09 PyTorch Extensions/README.md>) |
+| 6. Projects | MNIST MLP, additional topics | [Final project](<10 Final Project/README.md>) · [Extras](<11 Extras/README.md>) · [Quantum](<12 Quantum/>) |
 
-#### 3. Programming Language Mastery
-- C/C++ Advanced Concepts
-- Python High-Performance Computing
-- Mojo Language Introduction
-- R for GPU Computing
+## Requirements
 
-### Phase 2: Core CUDA Concepts
-#### 4. GPU Architecture & Computing
-- SM Architecture Deep Dive
-- Memory Coalescing
-- Warp Execution Model
-- Shared Memory & L1/L2 Cache
+- An NVIDIA GPU and a compatible NVIDIA driver for running GPU examples.
+- CUDA Toolkit for compiling the CUDA C++ examples with <code>nvcc</code>.
+- A C++ compiler supported by the installed toolkit.
+- Python and a CUDA-enabled PyTorch build for the Triton, extension, and PyTorch examples.
+- CMake 3.24 or newer for the [modern CUDA examples](<13 Modern CUDA Practices/README.md>).
 
-#### 5. CUDA Kernel Development
-- Thread Hierarchy
-- Memory Management
-- Synchronization Primitives
-- Error Handling & Debugging
+CUDA versions and supported GPU architectures change over time. Install a toolkit and driver combination supported by your GPU and operating system; use NVIDIA's [CUDA installation guide](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/) and [CUDA compatibility guide](https://docs.nvidia.com/deploy/cuda-compatibility/) instead of relying on a version number copied into an old course note. The examples are educational and may need architecture or dependency adjustments for a particular machine.
 
-#### 6. Advanced CUDA APIs
-- cuBLAS Optimization
-- cuDNN for Deep Learning
-- Thrust Library
-- NCCL for Multi-GPU
+## Compile a first example
 
-### Phase 3: Optimization & Performance
-#### 7. Matrix Operations Optimization
-- Tiled Matrix Multiplication
-- Memory Access Patterns
-- Bank Conflicts Resolution
-- Warp-Level Primitives
+From the repository root, compile and run the checked vector-add example:
 
-#### 8. Modern GPU Programming
-- Triton Programming Model
-- Automatic Kernel Tuning
-- Memory Access Optimization
-- Performance Comparison with CUDA
+```sh
+nvcc -I "13 Modern CUDA Practices/common" "13 Modern CUDA Practices/src/vector_add.cu" -o vector_add
+./vector_add
+```
 
-#### 9. PyTorch CUDA Extensions
-- Custom CUDA Kernels
-- C++/CUDA Extension Development
-- JIT Compilation
-- Performance Profiling
+In PowerShell, use <code>-o vector_add.exe</code> and run <code>.\vector_add.exe</code>.
 
-### Phase 4: Applied Projects
-#### 10. Capstone Project
-- MNIST MLP Implementation
-- Custom CUDA Kernels
-- Performance Optimization
-- Multi-GPU Scaling
+For a checked CMake build with CUDA-event benchmarking, follow the [modern examples guide](<13 Modern CUDA Practices/README.md>).
 
-#### 11. Advanced Topics
-- Ray Tracing
-- Fluid Simulation
-- Cryptographic Applications
-- Scientific Computing
+## Repository layout
 
-## 🎓 Learning Outcomes
-By the end of this course, you will be able to:
-- Design and implement efficient CUDA kernels
-- Optimize GPU memory usage and access patterns
-- Develop custom PyTorch extensions
-- Profile and debug GPU applications
-- Deploy multi-GPU solutions
+```text
+01  Deep Learning ecosystem and tools
+02  CUDA installation and environment setup
+03  C, C++, Python, R, and Mojo reviews
+04  GPU architecture fundamentals
+05  CUDA kernels, profiling, atomics, and streams
+06  cuBLAS, cuDNN, and optional CUDA libraries
+07  Matrix multiplication optimization
+08  Triton kernels
+09  PyTorch C++/CUDA extension
+10  MNIST CUDA capstone
+11  Additional GPU architecture notes
+12  Quantum computing notes
+13  Modern, buildable CUDA examples
+```
 
-## 🔍 Prerequisites
-### Required:
-- Strong Python programming skills
-- Basic understanding of C/C++
-- Computer architecture fundamentals
+## Learning and contributing
 
-### Recommended:
-- Linear algebra basics
-- Calculus (for backpropagation)
-- Basic ML/DL concepts
+Start with correctness, then profile the whole application before optimizing an individual kernel. Timings depend on the GPU, driver, toolkit, compiler flags, and workload, so examples report measurements from the current machine rather than promising a fixed speedup.
 
-## 💻 Hardware Requirements
-### Minimum:
-- NVIDIA GTX 1660 or better
-- 16GB RAM
-- 50GB free storage
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the example conventions and ways to improve the course. Please include the GPU model, driver, toolkit, and exact command when reporting a build or runtime issue.
 
-### Recommended:
-- NVIDIA RTX 3070 or better
-- 32GB RAM
-- 100GB SSD storage
+## Reference documentation
 
-## 📚 Learning Resources
-
-### Official Documentation
-- [NVIDIA CUDA Documentation](https://docs.nvidia.com/cuda/)
-- [PyTorch CUDA Documentation](https://pytorch.org/docs/stable/cuda.html)
-- [Triton Documentation](https://triton-lang.org/)
-
-### Community Resources
-- 💬 NVIDIA Developer Forums
-- 🤝 Stack Overflow CUDA tag
-- 🎮 Discord: CUDAMODE community
-
-### Video Learning
-#### Fundamentals
-- 🎥 [GPU Architecture Deep Dive](https://www.youtube.com/watch?v=h9Z4oGN89MU)
-- 🎥 [CUDA Programming Essentials](https://www.youtube.com/watch?v=QQceTDjA4f4)
-
-#### Advanced Topics
-- 🎥 [Matrix Multiplication Optimization](https://www.youtube.com/watch?v=DpEgZe2bbU0)
-- 🎥 [Multi-GPU Programming](https://www.youtube.com/watch?v=4APkMJdiudU)
-
-## 🌟 Course Philosophy
-We believe in:
-- Hands-on learning through practical projects
-- Understanding fundamentals before optimization
-- Building real-world applicable skills
-- Community-driven knowledge sharing
-
-## 📈 Industry Applications
-- 🤖 Deep Learning & AI
-- 🎮 Graphics & Gaming
-- 🌊 Scientific Simulation
-- 📊 Data Analytics
-- 🔐 Cryptography
-- 🎬 Media Processing
+- [CUDA Toolkit documentation](https://docs.nvidia.com/cuda/)
+- [CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/)
+- [CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/)
+- [Nsight Systems](https://docs.nvidia.com/nsight-systems/)
+- [Nsight Compute](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html)
+- [Triton tutorials](https://triton-lang.org/main/getting-started/tutorials/)
+- [PyTorch C++ and CUDA extensions](https://docs.pytorch.org/tutorials/advanced/cpp_custom_ops.html)

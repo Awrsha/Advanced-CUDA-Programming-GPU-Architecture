@@ -1,105 +1,38 @@
-# Custom PyTorch Extensions
+# PyTorch C++ and CUDA extension
 
-```bash
-python setup.py install 
+This example implements <code>f(x) = x² + x + 1</code> as a CUDA kernel and exposes it to Python through PyTorch's C++ extension tools. The Python wrapper supplies the derivative <code>2x + 1</code>, so the operation can participate in autograd.
+
+The extension checks that its input is a CUDA floating-point tensor, supports non-contiguous input, uses PyTorch's current CUDA device and stream, and reports launch failures through PyTorch's CUDA error helpers.
+
+## Requirements
+
+- A CUDA-enabled PyTorch installation for the target system.
+- A CUDA Toolkit/compiler compatible with the PyTorch build.
+- A supported host C++ compiler.
+
+Use the [PyTorch installation selector](https://pytorch.org/get-started/locally/) to install PyTorch first. CUDA extensions compile against the installed PyTorch and local toolkit; mismatched versions commonly cause build errors.
+
+## Build
+
+From this directory:
+
+```sh
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install --no-build-isolation .
 ```
 
-## What is the `scalar_t` type?
-- think of this as the type of the elements in the CUDA torch tensor
-- it gets safely compiled down to the appropriate type for the GPU (fp32 or fp64)
+<code>--no-build-isolation</code> lets the build use the PyTorch already installed in the active environment. To rebuild after changing C++/CUDA code, add <code>--force-reinstall</code> or remove the generated build directory first.
 
-## Why use `__restrict__`?
-```cpp
-// because this code behaves a certain way
+## Run
 
-void add_arrays(int* a, int* b, int size) {
-    for (int i = 0; i < size; i++) {
-        a[i] = a[i] + b[i];
-    }
-}
-
-int main() {
-    int data[10] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
-    
-    // Overlapping call
-    add_arrays(data, data + 3, 7);
-    
-    // Print result
-    for (int i = 0; i < 10; i++) {
-        printf("%d ", data[i]);
-    }
-    return 0;
-}
+```sh
+python polynomial_activation.py
 ```
 
-```python
-# Initial state of the 'data' array:
-data = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+The script compares the extension output with the PyTorch expression and reports CUDA-event timings. The extension requires a CUDA device; use the PyTorch implementation in the module when running on CPU.
 
-# Memory layout visualization:
-#  a (data)     b (data + 3)
-# [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-#  ^        ^
-#  |        |
-#  a[0]     b[0]
+## References
 
-# After i = 0: data[0] = data[0] + data[3]
-[5, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-# ^
-
-# After i = 1: data[1] = data[1] + data[4]
-[5, 7, 3, 4, 5, 6, 7, 8, 9, 10]
-#    ^
-
-# After i = 2: data[2] = data[2] + data[5]
-[5, 7, 9, 4, 5, 6, 7, 8, 9, 10]
-#       ^
-
-# After i = 3: data[3] = data[3] + data[6]
-[5, 7, 9, 11, 5, 6, 7, 8, 9, 10]
-#          ^
-
-# After i = 4: data[4] = data[4] + data[7]
-# Note: data[4] is now changed from its original value!
-[5, 7, 9, 11, 13, 6, 7, 8, 9, 10]
-#              ^
-
-# After i = 5: data[5] = data[5] + data[8]
-[5, 7, 9, 11, 13, 15, 7, 8, 9, 10]
-#                  ^
-
-# After i = 6: data[6] = data[6] + data[9]
-[5, 7, 9, 11, 13, 15, 17, 8, 9, 10]
-#                      ^
-
-# Final state of the 'data' array:
-data = [5, 7, 9, 11, 13, 15, 17, 8, 9, 10]
-```
-
-## Torch Binding section
-```cpp
-PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
-    m.def("polynomial_activation", &polynomial_activation_cuda, "Polynomial activation (CUDA)");
-}
-```
-
-This section uses pybind11 to create a Python module for the CUDA extension:
-- PYBIND11_MODULE is a macro that defines the entry point for the Python module.
-- TORCH_EXTENSION_NAME is a macro defined by PyTorch that expands to the name of the extension (usually derived from the setup.py file).
-- m is the module object being created.
-- m.def() adds a new function to the module:
-  - The first argument "polynomial_activation" is the name of the function in Python.
-  - &polynomial_activation_cuda is a pointer to the C++ function to be called.
-  - The last argument is a docstring for the function.
-
-> we essentially tell the compiler that the arrays are not overlapping
-> this way the compiler can make assumptions about the memory layout and 
-> aggressively optimize
-- notice in the top line how this is saved to `/home/elliot/.cache/torch_extensions/py311_cu121` (you can remove stuff in the .cache directory if it gets flooded with binaries)
-
-
-## Learning Resources
-- https://github.com/pytorch/extension-cpp
-- https://pytorch.org/tutorials/advanced/cpp_custom_ops.html
-- https://pytorch.org/tutorials/advanced/cpp_extension.html
-- https://pytorch.org/docs/stable/notes/extending.html
+- [PyTorch C++ custom operators tutorial](https://docs.pytorch.org/tutorials/advanced/cpp_custom_ops.html)
+- [PyTorch C++ and CUDA extensions](https://docs.pytorch.org/docs/stable/cpp_extension.html)
+- [PyTorch extension examples](https://github.com/pytorch/extension-cpp)
